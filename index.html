@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>好人卡研究所</title>
-<meta name="claude:search" content="一個戲謔可愛的單頁網站，介紹 PTT 流行語「好人卡」的由來、演變與各種卡別，並收錄網友被發卡的經典故事，提供繁體中文、英文、日文三種語系，依瀏覽器語言自動切換。粉紅色系搭配 BBS 藍底黃字終端機風格，頁首有一張可以抽換台詞的好人卡插圖，故事區可依卡別篩選。A trilingual meme explainer about the Taiwanese PTT slang good guy card.">
+<meta name="claude:search" content="一個戲謔可愛的單頁網站，介紹 PTT 流行語「好人卡」的由來、演變與各種卡別，並收錄網友被發卡的經典故事，提供繁體中文、英文、日文三種語系，依瀏覽器語言自動切換。粉紅色系搭配 BBS 藍底黃字終端機風格，頁首有一張可以抽換台詞的好人卡插圖，下方的發卡機翻牌計數器會累計全站抽出的卡片數，故事區可依卡別篩選。A trilingual meme explainer about the Taiwanese PTT slang good guy card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Nunito:wght@400;700;800&family=Zen+Maru+Gothic:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -86,6 +86,16 @@ html[lang=ja] #card text:not(#cardNo){font-family:"Zen Maru Gothic","Meiryo",san
 #card.flip{animation:flip .5s ease}
 @keyframes flip{0%{transform:rotate(-6deg) scale(1)}40%{transform:rotate(4deg) scale(.94)}100%{transform:rotate(0) scale(1)}}
 .float{animation:bob 4s ease-in-out infinite}
+/* 全站發卡計數器（發卡機翻牌） */
+.meter{margin:22px auto 0;max-width:430px;background:var(--pink);color:#fff;border-radius:20px;padding:14px 16px 12px;text-align:center;box-shadow:0 6px 0 #c22a62}
+.meter .lb{font-weight:700;font-size:15px}
+.digits{display:flex;justify-content:center;gap:5px;margin:9px 0 7px;perspective:400px}
+.digits span{position:relative;width:1.25em;padding:9px 0;border-radius:7px;background:var(--bbs);color:var(--yel);font:700 clamp(24px,4vw,34px)/1 ui-monospace,Consolas,monospace;box-shadow:inset 0 -3px 0 var(--bbs-deep)}
+.digits span::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.4)}
+.digits span.flip{animation:flipd .45s ease}
+@keyframes flipd{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.meter small{display:block;font-size:13px;opacity:.95}
+.meter small+small{margin-top:4px;color:var(--yel)}
 @keyframes bob{50%{transform:translateY(-8px)}}
 
 /* origin */
@@ -270,6 +280,12 @@ footer b{color:var(--yel)}
         </g>
       </svg>
       </div>
+      <div class="meter" id="meter">
+        <div class="lb" data-i18n="mLabel">全站已發出好人卡</div>
+        <div class="digits" id="digits" role="img" aria-label="連線中…"><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span></div>
+        <small data-i18n="mSub">每按一次「抽一張好人卡」，數字就翻一格</small>
+        <small id="mStatus" hidden></small>
+      </div>
     </div>
   </div>
 </header>
@@ -427,6 +443,8 @@ footer b{color:var(--yel)}
     hL2: 'Paste a new object into the <code>window.GOODGUY_STORIES</code> array (format below).',
     hL3: 'Save and reload. The story appears, and a new card type gets its own filter button automatically.',
     copy: 'Copy',
+    mLabel: 'Good guy cards handed out site-wide',
+    mSub: 'Every draw flips the counter by one',
     f1: '<b>Good Guy Card Institute</b>　A tongue-in-cheek roundup, not academic research.',
     f2: 'Dedicated to every nice guy who has ever received a card. You really are great; the timing just isn’t right yet.'
   };
@@ -467,6 +485,8 @@ footer b{color:var(--yel)}
     hL2: '<code>window.GOODGUY_STORIES</code> 配列に新しいオブジェクトを貼り付けます（形式は下記）。',
     hL3: '保存して再読み込みすると表示されます。新しいカードの種類には絞り込みボタンが自動で増えます。',
     copy: 'コピー',
+    mLabel: 'サイト全体で配られたいい人カード',
+    mSub: '「いい人カードを引く」を押すたびに一枚ずつ増えます',
     f1: '<b>いい人カード研究所</b>　ネタとしてのまとめであり、学術的な考証ではありません。',
     f2: 'カードを受け取ったことのある、すべてのいい人に捧げます。あなたは本当に素敵です。タイミングがまだ来ていないだけ。'
   };
@@ -668,6 +688,122 @@ footer b{color:var(--yel)}
     return el;
   };
 
+  /* ---------- 全站發卡計數器 ----------
+     依執行環境自動選資料來源（畫面與翻牌動畫共用）：
+     1. claude.ai artifact（有 window.claude）→ artifact 內建資料庫
+        每位訪客只寫自己的文件 draws/<自己的 id>，內容 {n: 自己累計抽卡數}；
+        頁面把 draws 底下所有人的 n 加總顯示，多人同時抽卡也不會互相覆蓋。
+        只有 Contributor 以上權限的人寫得進去，其他人只看得到總數。
+     2. 其他地方（GitHub Pages、本機伺服器…）→ CountAPI
+        https://countapi.mileshilliard.com/  每抽一次呼叫 /hit 加 1，每 30 秒用 /get 重讀一次。
+        注意：計數器名稱是公開的，任何人都能讀取或改動它的數字。
+     兩種來源的數字各自計算，不會合併。 */
+  const COUNTAPI = 'https://countapi.mileshilliard.com/api/v1';
+  const COUNTAPI_KEY = 'goodguy_card_institute_draws_pl4tciq1wx';
+  const MODE = window.claude && typeof window.claude.use === 'function' ? 'db' : 'api';
+  const MT = {
+    zh: {aria: n => `全站已發出 ${n} 張好人卡`, wait: '連線中…', off: '全站計數暫時連不上，稍後再試。'},
+    en: {aria: n => `${n} good guy cards handed out site-wide`, wait: 'Connecting…', off: 'The site-wide counter can’t be reached right now.'},
+    ja: {aria: n => `サイト全体で ${n} 枚のいい人カードが配られました`, wait: '接続中…', off: 'サイト全体のカウンターに今は接続できません。'}
+  };
+  const DIG = 7, CAP = 1e6;
+  let db = null, uid = null, writable = false, seen = false, loaded = false;
+  let others = 0, remoteOwn = 0, mine = 0, early = 0, saving = false, dirty = false, saveTimer = 0, status = '';
+
+  const setStatus = k => { status = k; const s = $('mStatus'); s.hidden = !k; s.textContent = k ? MT[lang][k] : ''; };
+  const renderMeter = () => {
+    const box = $('digits');
+    if (!seen) { box.setAttribute('aria-label', MT[lang].wait); return; }
+    const total = MODE === 'db' ? others + mine : apiRemote + apiPending;
+    const str = String(Math.min(total, 10 ** DIG - 1)).padStart(DIG, '0');
+    [...box.children].forEach((el, i) => {
+      if (el.textContent === str[i]) return;
+      const anim = el.textContent !== '-';
+      el.textContent = str[i];
+      if (anim) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
+    });
+    box.setAttribute('aria-label', MT[lang].aria(total.toLocaleString()));
+  };
+  const save = async () => {
+    if (!writable || !loaded) return;
+    if (saving) { dirty = true; return; }
+    saving = true; dirty = false;
+    try { await db.doc('draws/' + uid).set({n: mine}); }
+    catch (e) {
+      if (e && (e.code === 'invalid_argument' || e.code === 'not_granted' || e.code === 'revoked')) {
+        writable = false; mine = remoteOwn; renderMeter();   /* 沒有寫入權限：退回伺服器上的數字 */
+      } else dirty = true;
+    }
+    saving = false;
+    if (dirty && writable) setTimeout(save, 1500 + Math.random() * 1500);
+  };
+  /* --- CountAPI 模式 --- */
+  let apiRemote = 0, apiPending = 0, apiBusy = false;
+  const apiFetch = async path => {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+    try {
+      const r = await fetch(COUNTAPI + path, {cache: 'no-store', signal: ctl.signal});
+      if (r.status === 404) return 0;   /* 還沒有人抽過，計數器尚未建立 */
+      if (!r.ok) throw new Error(r.status);
+      const v = Number((await r.json()).value);
+      if (!Number.isFinite(v) || v < 0) throw new Error('bad value');
+      return v;
+    } finally { clearTimeout(t); }
+  };
+  const apiOk = v => { apiRemote = Math.max(apiRemote, v); seen = loaded = true; if (status) setStatus(''); renderMeter(); };
+  const apiPoll = async () => {
+    if (apiBusy || document.hidden) return;
+    try { apiOk(await apiFetch('/get/' + COUNTAPI_KEY)); }
+    catch { if (!loaded) setStatus('off'); }
+  };
+  /* 一次送一個 /hit，連點時排隊依序送出 */
+  const apiPump = async () => {
+    if (apiBusy) return;
+    apiBusy = true;
+    while (apiPending > 0) {
+      try { const v = await apiFetch('/hit/' + COUNTAPI_KEY); apiPending--; apiRemote = v; apiOk(v); }
+      catch { apiPending = 0; setStatus('off'); renderMeter(); break; }
+    }
+    apiBusy = false;
+  };
+
+  const countDraw = () => {
+    if (MODE === 'api') { apiPending++; renderMeter(); apiPump(); return; }
+    if (!loaded) { early++; return; }
+    if (!writable) return;
+    mine++; renderMeter();
+    clearTimeout(saveTimer); saveTimer = setTimeout(save, 600);
+  };
+  if (MODE === 'api') {
+    apiPoll();
+    setInterval(apiPoll, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) apiPoll(); });
+  } else (async () => {
+    const timer = setTimeout(() => { if (!loaded) setStatus('off'); }, 10000);
+    try {
+      db = window.claude && await window.claude.use('db');
+      if (!db) throw 0;
+      const user = await window.claude.use('user');
+      uid = user ? await user.id() : null;
+      writable = !!uid;
+      db.collection('draws').onSnapshot(snap => {
+        let o = 0, own = 0;
+        snap.docs.forEach(d => {
+          const n = Number(d.data()?.n);
+          if (!Number.isFinite(n) || n < 0) return;
+          if (d.id === uid) own = Math.min(n, CAP); else o += Math.min(n, CAP);
+        });
+        others = o; remoteOwn = own; seen = true;
+        if (!snap.metadata.fromCache && !loaded) {
+          loaded = true; clearTimeout(timer); setStatus('');
+          mine = Math.max(mine, own) + (writable ? early : 0); early = 0;
+          if (mine > own) save();
+        } else mine = Math.max(mine, own);
+        renderMeter();
+      }, () => { clearTimeout(timer); if (!loaded) setStatus('off'); });
+    } catch { clearTimeout(timer); setStatus('off'); }
+  })();
+
   const setLang = l => {
     lang = l;
     document.documentElement.lang = T[l].html;
@@ -675,6 +811,7 @@ footer b{color:var(--yel)}
     i18nEls.forEach(el => { el.innerHTML = l === 'zh' ? el.dataset.zh : (I18N[l][el.dataset.i18n] ?? el.dataset.zh); });
     document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
     renderCard(); renderSteps(); renderKinds(); renderFilters(); renderList();
+    renderMeter(); if (status) setStatus(status);
   };
 
   /* ---------- 事件 ---------- */
@@ -686,7 +823,7 @@ footer b{color:var(--yel)}
   $('draw').addEventListener('click', () => {
     let i; do { i = Math.floor(Math.random() * kinds.length); } while (i === cur && kinds.length > 1);
     cur = i; owned++;
-    renderCard();
+    renderCard(); countDraw();
     const card = $('card');
     card.classList.remove('flip'); void card.getBBox(); card.classList.add('flip');
   });
