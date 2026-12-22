@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>好人卡研究所</title>
+<meta name="claude:search" content="一個戲謔可愛的單頁網站，介紹 PTT 流行語「好人卡」的由來、演變與各種卡別，並收錄網友被發卡的經典故事，提供繁體中文、英文、日文三種語系，依瀏覽器語言自動切換。粉紅色系搭配 BBS 藍底黃字終端機風格，頁首有一張可以抽換台詞的好人卡插圖，故事區可依卡別篩選。A trilingual meme explainer about the Taiwanese PTT slang good guy card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Nunito:wght@400;700;800&family=Zen+Maru+Gothic:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffe3ec,#24111b);
+  --paper:light-dark(#fff8fa,#311824);
+  --ink:light-dark(#2b1320,#ffeaf1);
+  --soft:light-dark(#7a4a60,#d9aabd);
+  --pink:#ff4f8b;
+  --rose:light-dark(#ffb3ca,#6b2a45);
+  --bbs:#1c1ca8;
+  --bbs-deep:#0d0d6b;
+  --yel:#ffe14d;
+  --line:light-dark(#f3bfd0,#4d2738);
+  --title:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --mono:"MingLiU","細明體","Noto Sans Mono CJK TC",ui-monospace,monospace;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+/* 英文版：西文字型優先，避免撇號、引號變成全形 */
+html[lang=en]{
+  --body:"Nunito","Segoe UI",system-ui,"Noto Sans TC",sans-serif;
+  --mono:ui-monospace,Consolas,"Courier New","MingLiU",monospace;
+}
+/* 日文版：日文字型優先，漢字才會是日本字形 */
+html[lang=ja]{
+  --title:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Meiryo",sans-serif;
+  --body:"Zen Maru Gothic","Hiragino Sans","Meiryo",sans-serif;
+  --mono:"MS Gothic","Osaka-Mono",ui-monospace,monospace;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--title);font-weight:400;line-height:1.1;margin:0}
+html[lang=ja] :is(h1,h2,h3){font-weight:700}
+h2{font-size:clamp(30px,4.6vw,46px);margin-bottom:.35em}
+h3{font-size:21px}
+p{margin:0 0 1em;max-width:38em}
+a{color:inherit}
+img,svg{max-width:100%}
+.band{padding-block:clamp(36px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{font-size:18px;color:var(--soft)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--bbs);color:#fff;font-family:var(--mono)}
+nav .wrap{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);max-width:none}
+nav b{color:var(--yel);font-family:var(--title);font-weight:400;font-size:19px;white-space:nowrap}
+nav .scroll{display:flex;gap:4px;margin-left:auto}
+nav .scroll a{text-decoration:none;padding:8px 10px;border-radius:6px;white-space:nowrap}
+nav .scroll a:hover{background:var(--yel);color:var(--bbs)}
+#langs{flex:none;display:flex;border:2px solid var(--yel);border-radius:999px;overflow:hidden}
+#langs button{border:0;background:transparent;color:var(--yel);padding:4px 11px;min-height:40px;min-width:44px;font-family:"Nunito","Noto Sans TC","Zen Maru Gothic",sans-serif;font-size:14px;white-space:nowrap}
+#langs button+button{border-left:1px solid rgba(255,225,77,.45)}
+#langs button[aria-pressed=true]{background:var(--yel);color:var(--bbs);font-weight:700}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+
+/* hero */
+.hero{background:var(--bg);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,72px);margin:.15em 0 .3em}
+html[lang=en] .hero h1{font-size:clamp(36px,5vw,58px)}
+html[lang=ja] .hero h1{font-size:clamp(36px,5.6vw,64px)}
+.tag{display:inline-block;background:var(--bbs);color:var(--yel);font-family:var(--mono);padding:2px 10px;border-radius:4px;font-size:15px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.btn{border:0;border-radius:999px;padding:12px 22px;min-height:48px;background:var(--pink);color:#fff;font-weight:700;box-shadow:0 4px 0 #c22a62;transition:transform .12s;text-decoration:none;display:inline-flex;align-items:center}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c22a62}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.counter{font-size:14px;color:var(--soft);margin-top:14px}
+.stage{position:relative}
+#card{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 22px rgba(120,20,60,.28))}
+html[lang=en] #card text:not(#cardNo){font-family:"Nunito","Segoe UI",sans-serif;font-weight:800}
+html[lang=ja] #card text:not(#cardNo){font-family:"Zen Maru Gothic","Meiryo",sans-serif;font-weight:700}
+#card.flip{animation:flip .5s ease}
+@keyframes flip{0%{transform:rotate(-6deg) scale(1)}40%{transform:rotate(4deg) scale(.94)}100%{transform:rotate(0) scale(1)}}
+.float{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+
+/* origin */
+.origin{background:var(--paper)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.term{background:var(--bbs-deep);color:#e6e6e6;font-family:var(--mono);font-size:15px;line-height:1.7;border-radius:10px;overflow:hidden;box-shadow:0 10px 0 var(--rose)}
+.term .hd{display:grid;grid-template-columns:auto minmax(0,1fr);background:#fff;color:var(--bbs)}
+.term .hd span:nth-child(odd){background:var(--bbs);color:#fff;padding:0 10px}
+.term .hd span:nth-child(even){padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term .bd{padding:14px 16px}
+.term .push{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px}
+.term .p{color:#fff;font-weight:700}.term .b{color:#ff5a5a;font-weight:700}.term .a{color:#ff5a5a}
+.term .id{color:var(--yel)}
+.term .sep{color:#55f;margin:6px 0}
+.legend{font-size:14px;color:var(--soft);margin-top:20px}
+.facts{display:grid;gap:14px;margin-top:22px}
+.fact{background:var(--bg);border-radius:14px;padding:14px 18px}
+.fact b{color:var(--pink)}
+
+/* timeline */
+.evo{background:var(--bbs);color:#fff}
+.evo .lead{color:#c9c9ff}
+.evo h2{color:var(--yel)}
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px}
+.steps li{background:var(--bbs-deep);border-radius:16px;padding:18px;position:relative}
+.steps .when{font-family:var(--mono);color:var(--yel);font-size:14px}
+.steps h3{margin:6px 0 8px;color:#fff}
+.steps p{font-size:15.5px;color:#dcdcff;margin:0}
+.heat{height:10px;border-radius:9px;background:#2e2ec4;margin:14px 0 4px;overflow:hidden}
+.heat i{display:block;height:100%;background:linear-gradient(90deg,var(--yel),var(--pink));border-radius:9px}
+.heat+small{font-size:13px;color:#c9c9ff}
+
+/* dex */
+.dex{background:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:26px}
+.kc{background:var(--paper);border-radius:18px;padding:18px 18px 16px;border:2px solid var(--line);display:grid;grid-template-rows:auto auto 1fr auto;gap:6px}
+.kc .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kc .name{font-family:var(--title);font-size:22px}
+.kc .stars{color:var(--pink);letter-spacing:1px;white-space:nowrap}
+.kc q{font-weight:700;quotes:"「" "」"}
+html[lang=en] .kc q{quotes:"\201C" "\201D"}
+.kc p{font-size:15px;color:var(--soft);margin:0}
+.kc .hurt{font-size:13px;color:var(--soft)}
+.kc .hurt span{display:block;height:8px;border-radius:8px;background:var(--rose);margin-top:4px;overflow:hidden}
+.kc .hurt span i{display:block;height:100%;background:var(--pink)}
+
+/* stories */
+.stories{background:var(--paper)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 8px}
+.chip{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.chip small{opacity:.7;margin-left:4px}
+.sample{font-size:13px;color:var(--soft);margin:0 0 18px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.post{background:var(--bbs-deep);color:#e8e8e8;border-radius:14px;overflow:hidden;font-size:15.5px;display:flex;flex-direction:column}
+.post.hl{box-shadow:0 0 0 4px var(--yel)}
+.post header{background:var(--bbs);padding:12px 16px;font-family:var(--mono);font-size:14px;color:#c9c9ff;display:flex;flex-wrap:wrap;gap:4px 12px}
+.post header .nrec{color:var(--yel);font-weight:700}
+.post header .nrec.hot{color:#ff5a5a}
+.post header .fb{margin-left:auto;color:var(--yel)}
+.post h3{font-family:var(--body);font-weight:700;font-size:17px;color:#fff;padding:14px 16px 0;line-height:1.4}
+.post .q{margin:12px 16px 0;background:var(--pink);color:#fff;border-radius:14px 14px 14px 4px;padding:8px 14px;align-self:flex-start;font-weight:700}
+.post .q small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.post .txt{padding:10px 16px 4px}
+.post .txt p{margin:0 0 .4em}
+.post .cm{font-family:var(--mono);font-size:14px;padding:8px 16px 14px;border-top:1px dashed #33338a;margin-top:auto}
+.post .cm div{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px}
+.post .cm .p{color:#fff;font-weight:700}.post .cm .b,.post .cm .a{color:#ff5a5a;font-weight:700}
+.post .cm .id{color:var(--yel)}
+.post .src{font-size:13px;padding:0 16px 12px;color:#9d9dff}
+.empty{padding:30px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--soft)}
+details{margin-top:28px;background:var(--bg);border-radius:14px;padding:4px 18px}
+summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+details ol{padding-left:1.3em}
+pre{overflow-x:auto;background:var(--bbs-deep);color:#e8e8e8;padding:14px;border-radius:10px;font-size:13.5px;line-height:1.55;margin:0}
+.code{position:relative;margin-bottom:16px}
+.code button{position:absolute;top:8px;right:8px;border:0;border-radius:6px;background:var(--yel);color:var(--bbs);padding:6px 12px;min-height:36px;font-weight:700}
+code{overflow-wrap:anywhere;font-family:var(--mono)}
+
+footer{background:var(--bbs);color:#c9c9ff;font-size:14px}
+footer p{max-width:none;margin:.3em 0}
+footer b{color:var(--yel)}
+
+@media(max-width:820px){
+  .hero .wrap,.two{grid-template-columns:minmax(0,1fr)}
+  .stage{order:-1;max-width:520px;margin:0 auto;width:100%}
+  nav b{display:none}
+  nav .scroll{margin-left:0}
+  #langs{margin-left:auto}
+}
+@media(max-width:480px){
+  nav .wrap{flex-wrap:wrap}
+  nav .scroll{order:2;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<!--
+  語系說明
+  - 中文文字直接寫在 HTML 裡；加了 data-i18n="鍵名" 的元素，英文寫在下方 script 的 EN 物件、日文寫在 JA 物件。
+  - 依瀏覽器第一順位語言自動切換：zh（含簡體、繁體）→ 繁體中文，ja → 日文，其他 → 英文。
+  - 右上角按鈕可手動切換，選擇會記在瀏覽器裡。
+-->
+
+<nav>
+  <div class="wrap">
+    <b data-i18n="brand">好人卡研究所</b>
+    <div class="scroll">
+      <a href="#origin" data-i18n="navOrigin">由來</a>
+      <a href="#evolution" data-i18n="navEvo">演變</a>
+      <a href="#dex" data-i18n="navDex">卡別圖鑑</a>
+      <a href="#stories" data-i18n="navStories">網友故事</a>
+    </div>
+    <div id="langs" role="group" aria-label="Language">
+      <button type="button" data-l="zh" lang="zh-Hant-TW">中文</button>
+      <button type="button" data-l="en" lang="en">EN</button>
+      <button type="button" data-l="ja" lang="ja">日本語</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <span class="tag" data-i18n="heroTag">※ 發信站: 批踢踢實業坊</span>
+      <h1 data-i18n="heroH1">你是個好人，<br>但是……</h1>
+      <p class="lead" data-i18n="heroLead">一張看不見、摸不著，卻讓無數鄉民心碎的卡片。這裡是「好人卡」的考古現場：它從哪裡來、怎麼長大，以及那些收卡收到手軟的經典故事。</p>
+      <div class="cta">
+        <button class="btn" id="draw" type="button" data-i18n="heroDraw">抽一張好人卡</button>
+        <a class="btn ghost" href="#stories" data-i18n="heroMore">看網友收卡實錄</a>
+      </div>
+      <p class="counter" id="counter">你目前持有 1 張卡。恭喜，你是個好人。</p>
+    </div>
+    <div class="stage">
+      <div class="float">
+      <svg id="card" viewBox="0 0 520 360" role="img" aria-labelledby="cardt">
+        <title id="cardt">一張粉紅色的好人卡插圖</title>
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff86ad"/><stop offset="1" stop-color="#ff3d7f"/>
+          </linearGradient>
+          <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffd84a"/>
+          </linearGradient>
+          <clipPath id="cc"><rect x="20" y="20" width="480" height="300" rx="26"/></clipPath>
+        </defs>
+        <ellipse cx="262" cy="342" rx="200" ry="12" fill="#c22a62" opacity=".18"/>
+        <g transform="rotate(-4 260 170)">
+          <rect x="20" y="20" width="480" height="300" rx="26" fill="url(#g1)"/>
+          <g clip-path="url(#cc)">
+            <circle cx="470" cy="40" r="140" fill="#fff" opacity=".13"/>
+            <circle cx="60" cy="330" r="110" fill="#9e1446" opacity=".14"/>
+            <rect x="20" y="248" width="480" height="72" fill="#1c1ca8"/>
+          </g>
+          <rect x="22" y="22" width="476" height="296" rx="24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+          <rect x="52" y="76" width="62" height="48" rx="9" fill="url(#g2)"/>
+          <path d="M52 100h62M83 76v48M66 76v14a8 8 0 0 0 8 8M100 76v14a8 8 0 0 1-8 8M66 124v-12a8 8 0 0 1 8-8M100 124v-12a8 8 0 0 0-8-8" stroke="#c9a224" stroke-width="2" fill="none"/>
+          <text x="52" y="62" font-family="Huninn,'Noto Sans TC',sans-serif" font-size="22" fill="#fff">GOOD GUY CARD</text>
+          <text x="52" y="178" font-family="Huninn,'Noto Sans TC',sans-serif" font-size="56" fill="#fff" id="cardName">好人卡</text>
+          <text x="52" y="222" font-family="'Noto Sans TC',sans-serif" font-size="21" font-weight="700" fill="#fff" id="cardLine">「你是個好人。」</text>
+          <text x="52" y="280" font-family="monospace" font-size="17" fill="#ffe14d" id="cardNo">No. 0000001</text>
+          <text x="52" y="304" font-family="'Noto Sans TC',sans-serif" font-size="15" fill="#c9c9ff" id="cardHolder">持卡人：你　效期：永久有效</text>
+          <g transform="translate(398 150)">
+            <path d="M0 22C-26-6-58 14-40 44L0 80L40 44C58 14 26-6 0 22Z" fill="#fff"/>
+            <path d="M0 22C-26-6-58 14-40 44L0 80L40 44C58 14 26-6 0 22Z" fill="#ff4f8b" transform="translate(0 4) scale(.82)"/>
+            <path d="M2 28l-8 14l10 6l-9 16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <g transform="rotate(-30 6 46)">
+              <rect x="-26" y="38" width="64" height="18" rx="9" fill="#ffe14d"/>
+              <circle cx="0" cy="44" r="2" fill="#c9a224"/><circle cx="12" cy="44" r="2" fill="#c9a224"/>
+              <circle cx="0" cy="51" r="2" fill="#c9a224"/><circle cx="12" cy="51" r="2" fill="#c9a224"/>
+            </g>
+          </g>
+          <g transform="translate(420 276) rotate(12)">
+            <circle r="34" fill="none" stroke="#ffe14d" stroke-width="3"/>
+            <circle r="27" fill="none" stroke="#ffe14d" stroke-width="1.5"/>
+            <text text-anchor="middle" y="7" font-family="Huninn,'Noto Sans TC',sans-serif" font-size="19" fill="#ffe14d" id="cardStamp">認證</text>
+          </g>
+        </g>
+      </svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="origin band" id="origin">
+  <div class="wrap two">
+    <div>
+      <h2 data-i18n="oH2">由來：一句溫柔的拒絕</h2>
+      <p data-i18n="oP1">「你是個好人」本來是句稱讚。但當它出現在告白、約會邀請或曖昧收尾的時刻，後面通常緊跟著一個「但是」，意思就變成了：<b>你很好，但我不要。</b></p>
+      <p data-i18n="oP2">在台灣最大的 BBS 批踢踢（PTT）上，鄉民發現這句話出現頻率高得驚人，於是把它具象化成一張卡片。被拒絕的人叫「<b>收到好人卡</b>」，拒絕人的一方則是在「<b>發卡</b>」。</p>
+      <p data-i18n="oP3">一般認為這個說法約在 2000 年代初期於 PTT 的感情相關看板流行開來，最早是哪一篇文章已不可考。可以確定的是，它很快就從個別看板擴散到整個站，成為台灣網路文化的經典詞彙。</p>
+      <div class="facts">
+        <div class="fact" data-i18n="oF1"><b>為什麼是「卡」？</b> 因為可以收、可以集、可以數。把心碎換算成張數，痛感好像就打了折。</div>
+        <div class="fact" data-i18n="oF2"><b>為什麼會紅？</b> 它好笑又不刻薄。收卡的人能自嘲，看熱鬧的人能推文，大家一起把尷尬變成梗。</div>
+      </div>
+    </div>
+    <div>
+      <div class="term" id="term">
+        <div class="hd">
+          <span data-i18n="tAuthorL">作者</span><span data-i18n="tAuthor">goodguy5566 (今天也是好人)</span>
+          <span data-i18n="tBoardL">看板</span><span>Boy-Girl</span>
+          <span data-i18n="tTitleL">標題</span><span data-i18n="tTitle">[心情] 我又收到一張了</span>
+          <span data-i18n="tTimeL">時間</span><span>Thu Feb 14 23:59:59 2008</span>
+        </div>
+        <div class="bd">
+          <div data-i18n="tL1">她說：「你是個好人，</div>
+          <div data-i18n="tL2">　　　可是我們不適合。」</div>
+          <div>&nbsp;</div>
+          <div data-i18n="tL3">這是我這學期的第三張。</div>
+          <div class="sep">--</div>
+          <div class="push"><span class="p">推</span><span class="id">cardcollector:</span><span data-i18n="tC1">恭喜 再四張召喚神龍</span></div>
+          <div class="push"><span class="p">推</span><span class="id">tool_man_88:</span><span data-i18n="tC2">好人卡+1 歡迎加入</span></div>
+          <div class="push"><span class="a">→</span><span class="id">realist:</span><span data-i18n="tC3">至少她有回你</span></div>
+          <div class="push"><span class="b">噓</span><span class="id">winner_life:</span><span data-i18n="tC4">我女友說我是壞人</span></div>
+        </div>
+      </div>
+      <p class="legend" data-i18n="legend">仿 PTT 文章畫面示意。推＝推文（讚），噓＝噓文（倒讚），→＝中立留言。</p>
+    </div>
+  </div>
+</section>
+
+<section class="evo band" id="evolution">
+  <div class="wrap">
+    <h2 data-i18n="eH2">演變：從一句話到一整套卡牌系統</h2>
+    <p class="lead" data-i18n="eLead">年代為大致區間，網路流行語很難精準定年，請當作考古學家的推測。</p>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</section>
+
+<section class="dex band" id="dex">
+  <div class="wrap">
+    <h2 data-i18n="dH2">卡別圖鑑</h2>
+    <p class="lead" data-i18n="dLead">好人卡家族枝繁葉茂。以下是鄉民最常收到的幾種，殺傷力為本所主觀評估。</p>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="stories band" id="stories">
+  <div class="wrap">
+    <h2 data-i18n="sH2">網友經典故事</h2>
+    <p class="lead" data-i18n="sLead">每一張卡背後，都有一段讓人又想笑又想拍拍肩的故事。點選卡別看看同款受害者。</p>
+    <div class="tools" id="filters" role="group" aria-label="依卡別篩選"></div>
+    <p class="sample" id="sampleNote" data-i18n="sSample">目前收錄的是示意故事，人物與 ID 皆為虛構，等待換上真正的鄉民經典。</p>
+    <div id="list"></div>
+
+    <!-- 「想新增故事」說明：暫時隱藏，要再顯示時把 hidden 拿掉即可 -->
+    <details hidden>
+      <summary data-i18n="hSum">想新增故事？這樣做</summary>
+      <ol>
+        <li data-i18n="hL1">打開與本頁同資料夾的 <code>stories.js</code>。</li>
+        <li data-i18n="hL2">在 <code>window.GOODGUY_STORIES</code> 陣列裡貼上一個新物件（格式如下）。</li>
+        <li data-i18n="hL3">存檔、重新整理頁面，故事就會出現；新的卡別也會自動多一顆篩選按鈕。</li>
+      </ol>
+      <div class="code">
+        <button type="button" id="copy" data-i18n="copy">複製</button>
+<pre id="tpl">{
+  id: 'my-story',
+  title: '[心情] 標題寫在這裡',
+  author: '網友ID',
+  board: 'Boy-Girl',
+  date: '2025-01-01',
+  card: '好人卡',
+  push: 10,
+  boo: 0,
+  quote: '對方說的那句話',
+  body: '第一段\n第二段',
+  comments: [
+    { type: '推', id: 'someone', text: '推文內容', en: 'Comment in English', ja: '日本語のコメント' }
+  ],
+  url: '',
+  en: {
+    title: '[Feels] English title',
+    quote: 'What they said',
+    body: 'Paragraph one\nParagraph two'
+  },
+  ja: {
+    title: '[気持ち] 日本語のタイトル',
+    quote: '相手のセリフ',
+    body: '一段落目\n二段落目'
+  }
+},</pre>
+      </div>
+    </details>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p data-i18n="f1"><b>好人卡研究所</b>　本頁為戲謔整理，不是學術考證。</p>
+    <p data-i18n="f2">謹獻給每一位曾經收過卡的好人。你真的很好，只是時機還沒到。</p>
+  </div>
+</footer>
+
+<script src="stories.js"></script>
+<script>
+{
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const $ = id => document.getElementById(id);
+
+  /* ---------- 靜態文字翻譯（中文直接寫在 HTML 裡） ---------- */
+  const EN = {
+    brand: 'Good Guy Card Institute',
+    navOrigin: 'Origin', navEvo: 'Evolution', navDex: 'Card catalog', navStories: 'Stories',
+    heroTag: '※ Posted from PTT, Taiwan’s biggest BBS',
+    heroH1: 'You’re a nice guy,<br>but…',
+    heroLead: 'An invisible card you can’t touch, yet it has broken countless hearts on Taiwan’s internet. Welcome to the dig site of the “good guy card” (好人卡): where it came from, how it grew up, and the classic stories of people who collected far too many.',
+    heroDraw: 'Draw a good guy card',
+    heroMore: 'Read the stories',
+    oH2: 'Origin: a gentle no',
+    oP1: '“You’re a nice guy” started out as a compliment. But when it comes right after a confession, a date invite or at the end of a situationship, there is usually a “but” close behind, and the meaning flips to: <b>you’re great, but no thanks.</b>',
+    oP2: 'On PTT, Taiwan’s largest bulletin board system, users noticed this line came up so often that they turned it into a card. Getting turned down became “<b>receiving a good guy card</b>,” and the person doing the turning down was “<b>handing out cards</b>.”',
+    oP3: 'The phrase is generally believed to have caught on in PTT’s relationship boards in the early 2000s; the very first post is lost to history. What is certain is that it spread across the whole site and became a classic of Taiwanese internet culture.',
+    oF1: '<b>Why a “card”?</b> Because you can receive them, collect them and count them. Turn heartbreak into a number and somehow it hurts a little less.',
+    oF2: '<b>Why did it catch on?</b> It is funny without being mean. The rejected can laugh at themselves, onlookers can pile on in the comments, and the awkwardness becomes a meme.',
+    tAuthorL: 'Author', tBoardL: 'Board', tTitleL: 'Title', tTimeL: 'Time',
+    tAuthor: 'goodguy5566 (nice guy again today)',
+    tTitle: '[Feels] Got another one',
+    tL1: 'She said: “You’re a really nice guy,',
+    tL2: '　　but we’re just not a good fit.”',
+    tL3: 'That’s my third one this semester.',
+    tC1: 'congrats, four more to summon the dragon',
+    tC2: 'good guy card +1, welcome aboard',
+    tC3: 'at least she replied',
+    tC4: 'my girlfriend says I’m a bad guy',
+    legend: 'A mock PTT post. 推 = push (upvote), 噓 = boo (downvote), → = neutral comment.',
+    eH2: 'Evolution: from one sentence to a whole card game',
+    eLead: 'Years are rough ranges. Internet slang is hard to date precisely, so treat these as an archaeologist’s best guess.',
+    dH2: 'Card catalog',
+    dLead: 'The good guy card family is a big one. These are the cards people receive most often; damage ratings are this institute’s own very subjective opinion.',
+    sH2: 'Classic stories',
+    sLead: 'Behind every card is a story that makes you laugh and want to pat someone on the shoulder. Pick a card type to meet fellow victims.',
+    sSample: 'These are sample stories. All people and IDs are fictional, waiting to be replaced by real PTT classics.',
+    hSum: 'Want to add a story? Here’s how',
+    hL1: 'Open <code>stories.js</code> in the same folder as this page.',
+    hL2: 'Paste a new object into the <code>window.GOODGUY_STORIES</code> array (format below).',
+    hL3: 'Save and reload. The story appears, and a new card type gets its own filter button automatically.',
+    copy: 'Copy',
+    f1: '<b>Good Guy Card Institute</b>　A tongue-in-cheek roundup, not academic research.',
+    f2: 'Dedicated to every nice guy who has ever received a card. You really are great; the timing just isn’t right yet.'
+  };
+  const JA = {
+    brand: 'いい人カード研究所',
+    navOrigin: '由来', navEvo: '変遷', navDex: 'カード図鑑', navStories: '体験談',
+    heroTag: '※ 発信元：台湾最大の掲示板 PTT',
+    heroH1: 'いい人だね。<br>でも……',
+    heroLead: '見えないし、触れない。なのに台湾のネットユーザーの心を数えきれないほど砕いてきた一枚のカード。ここは「好人卡（いい人カード）」の発掘現場です。どこから来て、どう育ったのか。そしてカードを集めすぎた人たちの名作エピソードを紹介します。',
+    heroDraw: 'いい人カードを引く',
+    heroMore: '体験談を読む',
+    oH2: '由来：やさしい断り文句',
+    oP1: '「あなたはいい人だね」は、もともと褒め言葉です。でも告白やデートの誘い、曖昧な関係の終わり際に出てくると、たいていすぐ後ろに「でも」が続きます。意味はこう変わります：<b>あなたは素敵。でも、お断り。</b>',
+    oP2: '台湾最大の電子掲示板 PTT のユーザーたちは、このセリフがあまりにも頻繁に登場することに気づき、一枚のカードに見立てました。振られた側は「<b>いい人カードをもらった</b>」、振る側は「<b>カードを配った</b>」と言います。',
+    oP3: 'この言い回しは 2000 年代初めごろ、PTT の恋愛系の板で広まったと一般に言われていますが、最初の投稿がどれかはもう分かりません。確かなのは、すぐにサイト全体へ広がり、台湾ネット文化の定番語になったことです。',
+    oF1: '<b>なぜ「カード」？</b> もらえて、集められて、数えられるから。失恋を枚数に換算すると、痛みが少し割引される気がします。',
+    oF2: '<b>なぜ流行った？</b> 笑えるのに意地悪じゃないから。振られた本人は自虐でき、見物人はコメントで盛り上がり、気まずさがみんなのネタになります。',
+    tAuthorL: '作者', tBoardL: '板', tTitleL: '題名', tTimeL: '時間',
+    tAuthor: 'goodguy5566 (今日もいい人)',
+    tTitle: '[気持ち] またもらった',
+    tL1: '彼女は言った：「あなたはいい人だよ、',
+    tL2: '　　でも私たちは合わないと思う。」',
+    tL3: '今学期これで三枚目。',
+    tC1: 'おめでとう あと四枚で神龍召喚',
+    tC2: 'いい人カード+1 ようこそ',
+    tC3: '返事があっただけマシ',
+    tC4: '俺の彼女は俺を悪い人って言う',
+    legend: 'PTT の投稿画面のイメージです。推＝推文（いいね）、噓＝噓文（よくないね）、→＝中立コメント。',
+    eH2: '変遷：ひと言から、カードゲームへ',
+    eLead: '年代はおおよその目安です。ネットスラングの年代特定は難しいので、考古学者の推測くらいに思ってください。',
+    dH2: 'カード図鑑',
+    dLead: 'いい人カード一族は大所帯。ここではよく配られる種類を紹介します。ダメージは当研究所の主観的な評価です。',
+    sH2: '名作体験談',
+    sLead: 'どのカードの裏にも、笑えるのに肩をポンとたたきたくなる物語があります。カードの種類を選んで、同じ境遇の仲間に会いに行きましょう。',
+    sSample: '現在掲載しているのはサンプルの物語で、人物と ID はすべて架空です。本物の PTT の名作に差し替える予定です。',
+    hSum: '体験談を追加するには',
+    hL1: 'このページと同じフォルダの <code>stories.js</code> を開きます。',
+    hL2: '<code>window.GOODGUY_STORIES</code> 配列に新しいオブジェクトを貼り付けます（形式は下記）。',
+    hL3: '保存して再読み込みすると表示されます。新しいカードの種類には絞り込みボタンが自動で増えます。',
+    copy: 'コピー',
+    f1: '<b>いい人カード研究所</b>　ネタとしてのまとめであり、学術的な考証ではありません。',
+    f2: 'カードを受け取ったことのある、すべてのいい人に捧げます。あなたは本当に素敵です。タイミングがまだ来ていないだけ。'
+  };
+  const I18N = {en: EN, ja: JA};
+
+  /* ---------- 程式產生的文字 ---------- */
+  const T = {
+    zh: {
+      html: 'zh-Hant-TW', title: '好人卡研究所',
+      cardAlt: '一張粉紅色的好人卡插圖', holder: '持卡人：你　效期：永久有效', stamp: '認證', nameSize: 56, stampSize: 19,
+      quote: q => '「' + q + '」',
+      first: '你目前持有 1 張卡。恭喜，你是個好人。',
+      count: n => `你目前持有 ${n} 張卡。` + (n >= 7 ? '已集滿七張，神龍正在路上（大概）。' : `再 ${7 - n} 張就能召喚神龍。`),
+      heat: h => `鄉民熱度 ${h}%`, rarity: r => `稀有度 ${r} 顆星`, hurt: h => `殺傷力 ${h}`,
+      all: '全部', filterLabel: '依卡別篩選',
+      empty: '這個卡別還沒有故事，歡迎第一位勇者投稿。', src: '原文連結',
+      fb: {en: '', zh: ''},
+      copied: '已複製', copyFail: '請手動選取',
+      cols: ['標題','作者','看板','日期','卡別','推','噓','台詞','內容','連結']
+    },
+    en: {
+      html: 'en', title: 'Good Guy Card Institute',
+      cardAlt: 'Illustration of a pink good guy card', holder: 'Holder: You   Valid: Forever', stamp: 'NICE', nameSize: 46, stampSize: 15,
+      quote: q => '“' + q + '”',
+      first: 'You hold 1 card. Congratulations, you’re a nice guy.',
+      count: n => `You now hold ${n} cards. ` + (n >= 7 ? 'Seven collected: the dragon is on its way (probably).' : `${7 - n} more to summon the dragon.`),
+      heat: h => `Hype ${h}%`, rarity: r => `Rarity ${r} of 5`, hurt: h => `Damage ${h}`,
+      all: 'All', filterLabel: 'Filter by card type',
+      empty: 'No stories for this card yet. Be the first brave soul to share one.', src: 'Original post',
+      fb: {zh: 'Chinese only'},
+      copied: 'Copied', copyFail: 'Select it manually',
+      cols: ['Title','Author','Board','Date','Card','Push','Boo','Quote','Story','Link']
+    },
+    ja: {
+      html: 'ja', title: 'いい人カード研究所',
+      cardAlt: 'ピンクのいい人カードのイラスト', holder: '名義：あなた　有効期限：永久', stamp: '認定', nameSize: 48, stampSize: 19,
+      quote: q => '「' + q + '」',
+      first: 'いま 1 枚持っています。おめでとう、あなたはいい人です。',
+      count: n => `いま ${n} 枚持っています。` + (n >= 7 ? '七枚そろいました。神龍がこちらに向かっています（たぶん）。' : `あと ${7 - n} 枚で神龍を呼び出せます。`),
+      heat: h => `盛り上がり度 ${h}%`, rarity: r => `レア度 ${r}／5`, hurt: h => `ダメージ ${h}`,
+      all: 'すべて', filterLabel: 'カードの種類で絞り込み',
+      empty: 'このカードの体験談はまだありません。最初の勇者を待っています。', src: '元の投稿',
+      fb: {en: '英語のみ', zh: '中国語のみ'},
+      copied: 'コピーしました', copyFail: '手動で選択してください',
+      cols: ['タイトル','作者','板','日付','カード','推','噓','セリフ','本文','リンク']
+    }
+  };
+
+  const steps = [
+    {h:15, zh:['2000 年前後','口頭禪期','「你是個好人」只是現實生活中常見的委婉拒絕，還沒有名字。'],
+           en:['Around 2000','The catchphrase era','“You’re a nice guy” is just an everyday soft rejection. It doesn’t have a name yet.'],
+           ja:['2000 年前後','口ぐせ期','「あなたはいい人だね」は日常でよくある遠回しな断り文句で、まだ名前はありませんでした。']},
+    {h:45, zh:['2000 年代初','PTT 定名期','鄉民在感情相關看板分享被拒經驗，「收到好人卡」「發好人卡」這組說法成形。'],
+           en:['Early 2000s','Named on PTT','Users share rejection stories on PTT’s relationship boards, and “receiving” and “handing out” good guy cards takes shape.'],
+           ja:['2000 年代初め','PTT で命名','恋愛系の板で振られた体験が共有され、「いい人カードをもらう」「配る」という言い方が定着します。']},
+    {h:80, zh:['2000 年代中後期','集卡文化','收卡變成可以計數的事。「集滿七張召喚神龍」「卡奴」之類的自嘲梗跟著冒出來。'],
+           en:['Mid to late 2000s','Collecting culture','Cards become something you count. Self-mocking jokes like “collect seven to summon the dragon” follow.'],
+           ja:['2000 年代半ば〜後半','コレクション文化','カードは数えるものに。「七枚集めると神龍を呼べる」といった自虐ネタも生まれました。']},
+    {h:100, zh:['2010 年代','卡種分化','哥哥卡、朋友卡、值得更好卡……每種拒絕台詞都被收編成新卡別，並擴散到各大社群與華語網路。'],
+            en:['2010s','New card types','Big brother cards, friend cards, deserve-better cards… every rejection line becomes its own card and spreads across social media and the Chinese-speaking internet.'],
+            ja:['2010 年代','カードの細分化','お兄ちゃんカード、お友だちカード、もっといい人がいるカード……断り文句ごとに新しいカードが生まれ、SNS や中国語圏のネットへ広がりました。']},
+    {h:70, zh:['現在','萬用自嘲語','面試沒上、投稿被退也能說「又拿到好人卡」。它從心碎標記，變成一種輕鬆面對被拒絕的態度。'],
+           en:['Today','All-purpose self-roast','Missed a job offer or got a submission rejected? “Got another good guy card.” It went from a badge of heartbreak to a light-hearted way to take a no.'],
+           ja:['現在','万能の自虐ワード','面接に落ちても、投稿がボツになっても「またいい人カードをもらった」。失恋の印から、断られることを軽く受け止める態度へと変わりました。']}
+  ];
+
+  /* key 是故事資料裡 card 欄位用的中文卡名；s 是卡片插圖上的短名 */
+  const kinds = [
+    {key:'好人卡', r:3, hurt:70,
+      zh:{n:'好人卡', s:'好人卡', q:'你是個好人。', d:'元祖卡。溫柔、簡潔、無法反駁，堪稱拒絕界的萬用鑰匙。'},
+      en:{n:'Good Guy Card', s:'Good Guy', q:'You’re a really nice guy.', d:'The original. Gentle, short and impossible to argue with: the master key of rejection.'},
+      ja:{n:'いい人カード', s:'いい人カード', q:'あなたはいい人だね。', d:'元祖カード。やさしく、短く、反論できない。断り文句界のマスターキー。'}},
+    {key:'朋友卡', r:3, hurt:65,
+      zh:{n:'朋友卡', s:'朋友卡', q:'我們還是當朋友比較好。', d:'附贈「朋友」身分，看似保留關係，實則鎖死進度。'},
+      en:{n:'Friend Card', s:'Friend', q:'I think we’re better off as friends.', d:'Comes with a free “friend” title. The door looks open; it is actually locked.'},
+      ja:{n:'お友だちカード', s:'お友だちカード', q:'やっぱり友だちのままがいいと思う。', d:'「友だち」の肩書き付き。関係は続くように見えて、実は進展がロックされます。'}},
+    {key:'哥哥卡', r:4, hurt:85,
+      zh:{n:'哥哥卡', s:'哥哥卡', q:'我一直把你當哥哥。', d:'升格為家人，從此只能以兄長身分給予祝福。'},
+      en:{n:'Big Brother Card', s:'Big Brother', q:'I’ve always seen you as a big brother.', d:'Promoted to family. From now on your only job is giving your blessing.'},
+      ja:{n:'お兄ちゃんカード', s:'お兄ちゃんカード', q:'ずっとお兄ちゃんみたいに思ってた。', d:'家族に昇格。これからは兄として祝福するしかありません。'}},
+    {key:'值得更好卡', r:4, hurt:75,
+      zh:{n:'值得更好卡', s:'值得更好卡', q:'你值得更好的人。', d:'把你捧得很高，再輕輕放到別人那裡去。'},
+      en:{n:'Deserve Better Card', s:'Deserve Better', q:'You deserve someone better.', d:'Lifts you up high, then gently sets you down somewhere else.'},
+      ja:{n:'もっといい人がいるカード', s:'もっといい人', q:'あなたにはもっといい人がいるよ。', d:'高く持ち上げてから、そっと別の場所へ置いていきます。'}},
+    {key:'不想談感情卡', r:2, hurt:90,
+      zh:{n:'不想談感情卡', s:'不想談感情', q:'我現在不想談感情。', d:'效期常常短得驚人，請留意對方近期動態。'},
+      en:{n:'Not Ready Card', s:'Not Ready', q:'I’m not looking for a relationship right now.', d:'Often expires shockingly fast. Keep an eye on their socials.'},
+      ja:{n:'今は恋愛したくないカード', s:'恋愛休止中', q:'今は恋愛する気になれないの。', d:'有効期限が驚くほど短いことも。相手の近況に要注意。'}},
+    {key:'是我不好卡', r:5, hurt:60,
+      zh:{n:'是我不好卡', s:'是我不好卡', q:'你很好，是我不好。', d:'責任全攬在自己身上，讓你連生氣的機會都沒有。'},
+      en:{n:'It’s Me Card', s:'It’s Me', q:'It’s not you, it’s me.', d:'Takes all the blame, leaving you no room to even be mad.'},
+      ja:{n:'悪いのは私カード', s:'悪いのは私', q:'あなたは悪くない、悪いのは私。', d:'責任を全部自分で引き受けて、怒るすきさえ与えません。'}}
+  ];
+  const kindName = (key, l) => { const k = kinds.find(k => k.key === key); return k ? k[l].n : key; };
+
+  /* ---------- 語系偵測：看瀏覽器第一順位語言 ---------- */
+  const LANGS = ['zh', 'en', 'ja'];
+  const KEY = 'ggc-lang';
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch {}
+  const first = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+  const detected = first.startsWith('zh') ? 'zh' : first.startsWith('ja') ? 'ja' : 'en';
+  let lang = LANGS.includes(saved) ? saved : detected;
+
+  /* 記住 HTML 裡的中文原文 */
+  const i18nEls = [...document.querySelectorAll('[data-i18n]')];
+  i18nEls.forEach(el => el.dataset.zh = el.innerHTML);
+
+  /* ---------- 狀態 ---------- */
+  let owned = 1, cur = 0, filter = 'ALL';
+  const stories = Array.isArray(window.GOODGUY_STORIES) ? window.GOODGUY_STORIES : [];
+  const order = kinds.map(k => k.key);
+  const types = [...new Set(stories.map(s => s.card).filter(Boolean))]
+    .sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+
+  /* SVG 文字太長時壓縮到指定寬度 */
+  const fit = (el, max) => {
+    el.removeAttribute('textLength'); el.removeAttribute('lengthAdjust');
+    try { if (el.getComputedTextLength() > max) { el.setAttribute('textLength', max); el.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch {}
+  };
+  const renderCard = () => {
+    const t = T[lang], k = kinds[cur][lang];
+    $('cardName').textContent = k.s;
+    $('cardName').setAttribute('font-size', t.nameSize);
+    $('cardLine').textContent = t.quote(k.q);
+    $('cardNo').textContent = 'No. ' + String(owned).padStart(7, '0');
+    $('cardHolder').textContent = t.holder;
+    $('cardStamp').textContent = t.stamp;
+    $('cardStamp').setAttribute('font-size', t.stampSize);
+    $('cardt').textContent = t.cardAlt;
+    fit($('cardName'), 280); fit($('cardLine'), 320);
+    $('counter').textContent = owned === 1 ? t.first : t.count(owned);
+  };
+
+  const renderSteps = () => {
+    $('steps').innerHTML = steps.map(s => { const [w, h, d] = s[lang]; return `<li>
+      <div class="when">${w}</div><h3>${h}</h3><p>${d}</p>
+      <div class="heat"><i style="width:${s.h}%"></i></div><small>${T[lang].heat(s.h)}</small></li>`; }).join('');
+  };
+
+  const star = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+  const renderKinds = () => {
+    $('cards').innerHTML = kinds.map(x => { const k = x[lang]; return `<article class="kc">
+      <div class="top"><span class="name">${k.n}</span><span class="stars" aria-label="${T[lang].rarity(x.r)}">${star(x.r)}</span></div>
+      <q>${k.q}</q><p>${k.d}</p>
+      <div class="hurt">${T[lang].hurt(x.hurt)}<span><i style="width:${x.hurt}%"></i></span></div></article>`; }).join('');
+  };
+
+  const renderFilters = () => {
+    $('filters').setAttribute('aria-label', T[lang].filterLabel);
+    $('filters').innerHTML = ['ALL', ...types].map(t => {
+      const n = t === 'ALL' ? stories.length : stories.filter(s => s.card === t).length;
+      const label = t === 'ALL' ? T[lang].all : kindName(t, lang);
+      return `<button type="button" class="chip" data-t="${esc(t)}" aria-pressed="${t === filter}">${esc(label)}<small>${n}</small></button>`;
+    }).join('');
+  };
+
+  const nrec = (p, b) => {
+    const n = (+p || 0) - (+b || 0);
+    return n >= 100 ? '爆' : n <= -10 ? 'X' + Math.min(9, Math.floor(-n / 10)) : String(n);
+  };
+  const mark = t => t === '推' ? 'p' : t === '噓' ? 'b' : 'a';
+
+  /* 故事翻譯：日文 → 英文 → 中文；英文 → 中文。退回時標示用的是哪種語言 */
+  const pick = s => {
+    const chain = lang === 'ja' ? ['ja', 'en'] : lang === 'en' ? ['en'] : [];
+    const used = chain.find(l => s[l] && s[l].title && s[l].body) || 'zh';
+    const v = used === 'zh' ? s : s[used];
+    return {
+      used, title: v.title, quote: v.quote || s.quote, body: v.body,
+      comments: (s.comments || []).map(c => ({...c, text: (used !== 'zh' && c[used]) || c.text}))
+    };
+  };
+  const htmlLang = {zh: 'zh-Hant-TW', en: 'en', ja: 'ja'};
+  const renderList = () => {
+    const t = T[lang];
+    const rows = stories.filter(s => filter === 'ALL' || s.card === filter)
+      .slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    $('sampleNote').hidden = !stories.some(s => s.sample);
+    if (!rows.length) { $('list').innerHTML = `<div class="empty">${t.empty}</div>`; return; }
+    $('list').innerHTML = rows.map(s => {
+      const v = pick(s), n = nrec(s.push, s.boo), fb = v.used !== lang ? t.fb[v.used] : '';
+      return `<article class="post" id="story-${esc(s.id)}"${v.used !== lang ? ` lang="${htmlLang[v.used]}"` : ''}>
+        <header><span class="nrec${n === '爆' || +n >= 50 ? ' hot' : ''}">${esc(n)}</span><span>${esc(s.author)}</span><span>${esc(s.board)}</span><span>${esc(s.date)}</span>${fb ? `<span class="fb" lang="${htmlLang[lang]}">${fb}</span>` : ''}</header>
+        <h3>${esc(v.title)}</h3>
+        ${v.quote ? `<div class="q">${esc(T[v.used].quote(v.quote))}<small lang="${htmlLang[lang]}">${esc(kindName(s.card, lang))}</small></div>` : ''}
+        <div class="txt">${String(v.body || '').split('\n').map(p => `<p>${esc(p)}</p>`).join('')}</div>
+        ${v.comments.length ? `<div class="cm">${v.comments.map(c => `<div><span class="${mark(c.type)}">${esc(c.type)}</span><span class="id">${esc(c.id)}:</span><span>${esc(c.text)}</span></div>`).join('')}</div>` : ''}
+        ${s.url ? `<div class="src"><a href="${esc(s.url)}" target="_blank" rel="noopener" lang="${htmlLang[lang]}">${t.src}</a></div>` : ''}
+      </article>`;
+    }).join('');
+    highlight();
+  };
+
+  const highlight = () => {
+    document.querySelectorAll('.post.hl').forEach(p => p.classList.remove('hl'));
+    const el = location.hash.startsWith('#story-') && document.getElementById(location.hash.slice(1));
+    if (el) el.classList.add('hl');
+    return el;
+  };
+
+  const setLang = l => {
+    lang = l;
+    document.documentElement.lang = T[l].html;
+    document.title = T[l].title;
+    i18nEls.forEach(el => { el.innerHTML = l === 'zh' ? el.dataset.zh : (I18N[l][el.dataset.i18n] ?? el.dataset.zh); });
+    document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+    renderCard(); renderSteps(); renderKinds(); renderFilters(); renderList();
+  };
+
+  /* ---------- 事件 ---------- */
+  $('langs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.l === lang) return;
+    try { localStorage.setItem(KEY, b.dataset.l); } catch {}
+    setLang(b.dataset.l);
+  });
+  $('draw').addEventListener('click', () => {
+    let i; do { i = Math.floor(Math.random() * kinds.length); } while (i === cur && kinds.length > 1);
+    cur = i; owned++;
+    renderCard();
+    const card = $('card');
+    card.classList.remove('flip'); void card.getBBox(); card.classList.add('flip');
+  });
+  $('filters').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    filter = b.dataset.t; renderFilters(); renderList();
+  });
+  addEventListener('hashchange', () => { const el = highlight(); if (el) el.scrollIntoView({block:'center'}); });
+  addEventListener('claude:export', e => e.detail.setRows('#list', stories.map(s => {
+    const v = pick(s), c = T[lang].cols;
+    const vals = [v.title, s.author, s.board, s.date, kindName(s.card, lang), s.push, s.boo, v.quote, v.body, s.url || ''];
+    return Object.fromEntries(c.map((k, i) => [k, vals[i]]));
+  })));
+  $('copy').addEventListener('click', async () => {
+    const b = $('copy');
+    try { await navigator.clipboard.writeText($('tpl').textContent); b.textContent = T[lang].copied; }
+    catch { b.textContent = T[lang].copyFail; }
+    setTimeout(() => b.textContent = lang === 'zh' ? b.dataset.zh : I18N[lang].copy, 1600);
+  });
+
+  setLang(lang);
+  const target = highlight(); if (target) target.scrollIntoView({block:'center'});
+  /* 字型載入後重新量一次卡片文字寬度 */
+  document.fonts?.ready.then(renderCard);
+}
+</script>
+</body>
+</html>
