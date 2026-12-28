@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>能量石戰鬥</title>
+<meta name="claude:search" content="六角形石盤的能量石對戰小遊戲。從六個方向發射糖果珠，同色相連五顆以上就引爆，塌陷後可再連鎖，打光對手血量或直接打中中央的對手就獲勝。介面是藍底黃字的 BBS 風格，石盤是粉紅糖果風。A hexagonal bubble shooter puzzle battle game against a computer opponent.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark;--blue:#0d0d6b;--deep:#09094f;--line:#7f7fff;--yel:#ffe14d;--ink:#e6e6e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--blue);color:var(--ink);font:16px/1.5 "MingLiU","細明體","Noto Sans Mono CJK TC",ui-monospace,Consolas,monospace;overflow-x:clip}
+#app{min-height:100%;display:grid;grid-template:auto auto minmax(0,1fr)/230px minmax(0,1fr) 270px;grid-template-areas:"hd bd op" "me bd op" "ft bd op";gap:0 10px}
+header{grid-area:hd;background:#fff;color:#1c1ca8;padding:8px 16px;font-size:17px}
+h1{font:inherit;font-weight:700;margin:0}
+#me{grid-area:me;padding:16px 0 0 16px}#op{grid-area:op;padding:16px 16px 0 0}
+#bd{grid-area:bd;display:grid;place-items:center;padding:6px 0}
+#svg{display:block;width:100%;height:calc(100vh - 12px);min-height:480px;cursor:crosshair;touch-action:none;user-select:none}
+#st{font-size:17px;font-weight:700;line-height:1.4;min-height:2.8em;margin-top:8px;color:#fff}
+.pn{border:1px solid var(--line);padding:12px;margin-bottom:12px}
+.pn b{display:block;color:var(--yel)}
+.bar{height:16px;margin:6px 0 2px;background:repeating-linear-gradient(90deg,#33339e 0 6px,transparent 6px 9px)}
+.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .3s;-webkit-mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 9px);mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 9px)}
+.en{display:grid;grid-template-columns:24px minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:15px}
+.en svg{width:24px;height:24px}.en .bar{height:11px}.en span{text-align:right}
+.nx{display:flex;gap:14px;align-items:center;margin-top:6px}.nx svg:first-child{width:52px;height:52px}.nx svg+svg{width:32px;height:32px}
+#log{height:170px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:15px;line-height:1.45}
+#log i{font-style:normal;font-weight:700}.推{color:#fff}.噓{color:#ff6464}.箭{color:#ff6464}#log u{text-decoration:none;color:var(--yel)}
+button{font:inherit;font-weight:700;min-height:44px;padding:6px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:#1c1ca8}
+button.main{background:var(--yel);color:var(--blue);border-color:var(--yel)}
+button:disabled{background:transparent;color:#a3a3d6;border-color:#4a4ab0;cursor:default}
+#skill,#fire{width:100%;margin-top:8px}
+:focus-visible{outline:3px solid #ff94ff;outline-offset:2px}
+footer{grid-area:ft;align-self:end;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 12px 16px}footer button{padding:6px 4px}
+footer span{grid-column:1/-1;font-size:15px}footer em{font-style:normal;color:var(--yel)}
+dialog{background:var(--blue);color:var(--ink);border:3px double var(--yel);padding:20px;width:min(440px,calc(100vw - 32px));max-height:90vh;overflow:auto}
+dialog::backdrop{background:#04042ecc}
+dialog h2{margin:0 0 10px;font-size:24px;color:var(--yel)}dialog p{margin:0 0 10px}
+dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0 0 14px}dd{margin:0;color:#fff;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center;margin-bottom:6px}
+input{font:inherit;min-height:44px;width:100%;background:var(--deep);color:#fff;border:1px solid var(--line);padding:4px 8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fl{font:700 1.5px "Microsoft JhengHei",sans-serif;text-anchor:middle;fill:#1c1ca8;stroke:#fff;stroke-width:.4;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+@media(max-width:900px){
+  #app{grid-template:auto auto auto auto auto/minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hd hd" "bd bd" "me op" "ft ft";gap:0 10px}
+  #me{padding:6px 0 0 10px}#op{padding:6px 10px 0 0}#bd{min-height:0}#svg{height:auto;min-height:0;aspect-ratio:28.8/31.4}#bd{padding:6px 0 0}footer{grid-template-columns:repeat(4,1fr);padding:0 10px 12px}
+  .pn{padding:9px;margin-bottom:8px}header{display:flex;justify-content:space-between;padding:8px 12px;font-size:16px}#log{height:110px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>【能量石戰鬥】</h1><span id="turn"></span></header>
+<section id="me" aria-label="玩家">
+  <div class="pn"><b>玩家</b><div class="bar"><i id="pBar" style="--c:#62f58a"></i></div><span id="pNum"></span></div>
+  <div class="pn"><b>集氣</b><div id="energy"></div><button id="skill">補血絕招</button></div>
+</section>
+<section id="bd" aria-label="石盤"><svg id="svg" viewBox="-14.4 -15.5 28.8 31.4" role="img" aria-label="六角石盤"></svg></section>
+<section id="op" aria-label="對手">
+  <div class="pn"><b>對手 小美</b><div class="bar"><i id="oBar" style="--c:#ff6464"></i></div><span id="oNum"></span></div>
+  <div class="pn"><b>這顆／下一顆</b><div class="nx" id="next"></div><div id="st" aria-live="polite"></div><button id="fire" class="main">發射</button></div>
+  <div class="pn"><b>推文</b><div id="log"></div></div>
+</section>
+<footer><span><em>滑鼠</em>移動瞄準、點擊發射<br><em>←→</em>微調　<em>空白鍵</em>發射</span>
+  <button id="hint" aria-pressed="false">提示：關</button><button id="snd" aria-pressed="true">音效：開</button><button id="set">調整數值</button><button id="new">重新開局</button></footer>
+</div>
+<dialog id="over"><h2 id="oT"></h2><p id="oP"></p><dl id="oS"></dl><button id="again" class="main">再來一局</button></dialog>
+<dialog id="cfgD"><h2>調整數值</h2><p>按「套用並重開」後生效。</p><form id="cfgF"></form></dialog>
+<script>
+/* ---------- 數值設定（見 SPEC.md） ---------- */
+const FIELDS=[['side','石盤每邊顆數',7,11,9],['colors','能量石顏色數',3,5,5],['need','引爆需要顆數',3,9,5],['hp','雙方血量上限',10,999,100],['mult','連鎖傷害倍率',0,10,1],['heal','沒引爆時對手補血',0,50,3],['grey','灰石對玩家傷害',0,50,5],['cap','各色集氣上限',10,200,50],['cost','補血絕招耗綠氣',1,200,20],['cure','補血絕招回復量',1,200,25]];
+const DEF=Object.fromEntries(FIELDS.map(f=>[f[0],f[4]]));
+let CFG={...DEF};
+try{const o=JSON.parse(localStorage.getItem('goodle-cfg')||'{}');for(const [k,,a,b] of FIELDS)if(Number.isInteger(o[k])&&o[k]>=a&&o[k]<=b)CFG[k]=o[k]}catch(e){}
+
+/* ---------- 六角座標與規則 ---------- */
+const H=Math.sqrt(3)/2,GREY=5,RIM=11,OUT=12,SLOT=12.55,SPAN=8; // RIM：緩衝區最外圈；停在 OUT 就是溢出
+const DIR=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+const ring=(q,r)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r)),key=(q,r)=>q+','+r,XY=(q,r)=>[q+r/2,r*H];
+const CELL=new Map();
+for(let q=-OUT;q<=OUT;q++)for(let r=-OUT;r<=OUT;r++){const d=ring(q,r);if(d<2||d>OUT)continue;
+  const [x,y]=XY(q,r),e=1e-4,X=x-e*y,Y=y+e*x; // 微轉：交界歸順時針那一區
+  let b=0,bv=1e9;DIR.forEach(([a,c],k)=>{const [u,v]=XY(a,c),s=u*X+v*Y;if(s<bv){bv=s;b=k}});
+  CELL.set(key(q,r),{k:key(q,r),q,r,x,y,d,in:key(q+DIR[b][0],r+DIR[b][1]),e2:x*x+y*y})}
+for(const c of CELL.values())c.nb=DIR.map(([a,b])=>key(c.q+a,c.r+b));
+const INNER=[...CELL.values()].sort((a,b)=>a.e2-b.e2);
+const LANES=[];
+DIR.forEach(([dq,dr])=>{const [ux,uy]=XY(dq,dr);for(let m=-SPAN;m<=SPAN;m++){const path=[];
+  for(let q=-OUT;q<=OUT;q++)for(let r=-OUT;r<=OUT;r++){if(ring(q,r)>OUT)continue;const [x,y]=XY(q,r);if(Math.abs(ux*y-uy*x-m*H)<.01)path.push([ux*x+uy*y,ring(q,r)<2?null:key(q,r)])}
+  path.sort((a,b)=>a[0]-b[0]);LANES.push({ux,uy,path:path.map(p=>p[1]),x:-ux*SLOT-uy*m*H,y:-uy*SLOT+ux*m*H})}});
+LANES.sort((a,b)=>Math.atan2(a.y,a.x)-Math.atan2(b.y,b.x));
+
+function trace(B,l){let last=null;for(const k of l.path){if(k===null)return{core:true};if(B.has(k))return{at:last};last=k}return{miss:true}}
+function group(B,k,c){const seen=new Map([[k,0]]),o=[k];for(let j=0;j<o.length;j++)for(const n of CELL.get(o[j]).nb)if(!seen.has(n)&&B.has(n)&&B.get(n).c===c){seen.set(n,seen.get(o[j])+1);o.push(n)}return seen}
+// trig：觸發的格子。回傳要消除的格子（含距離，用於動畫）與被波及的灰石
+function findKills(B,trig,need){const kill=new Map();for(const k of trig){const s=B.get(k);if(!s||s.c===GREY||kill.has(k))continue;const g=group(B,k,s.c);if(g.size>=need)g.forEach((d,n)=>kill.set(n,d))}
+  const grey=new Map();kill.forEach((d,k)=>{for(const n of CELL.get(k).nb)if(B.has(n)&&B.get(n).c===GREY)grey.set(n,d+1)});return{kill,grey}}
+// 塌陷：每一拍，內側有空位的石頭往內一格
+function settle(B){const ticks=[],moved=new Set();for(;;){const t=[];for(const c of INNER){const s=B.get(c.k);if(!s)continue;const to=CELL.get(c.in);if(!to||B.has(c.in))continue;B.delete(c.k);B.set(c.in,s);s.k=c.in;moved.add(s);t.push([s,c,to])}if(!t.length)break;ticks.push(t)}
+  return{ticks,trig:[...moved].map(s=>s.k)}}
+
+/* ---------- 繪圖 ---------- */
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const COL=['#ff4d6d','#ffc928','#4ecb71','#3fa9f5','#a46bf0','#a79aa2'],DK=['#d42a50','#e09a00','#2a9d50','#1d7fc6','#7a42c8','#7d7079'];
+const NAME=['紅','黃','綠','藍','紫'],G=['M0 .25C-.42-.02-.24-.3 0-.12C.24-.3.42-.02 0 .25Z','M0-.29L.08-.09.29-.08.12.05.18.26 0 .14-.18.26-.12.05-.29-.08-.08-.09Z','M-.2-.2H.2V.2H-.2Z','M0-.27L.27.2H-.27Z','M0-.29L.22 0 0 .29-.22 0Z','M-.24-.15H.24V.15H-.24Z'];
+const hex=(R,off)=>[0,1,2,3,4,5].map(i=>{const a=(i*60+off)*Math.PI/180;return (R*Math.cos(a)).toFixed(2)+','+(R*Math.sin(a)).toFixed(2)}).join(' ');
+const tray=(R,off,c,w,t='')=>`<polygon points="${hex(R,off)}" fill="${c}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${t}/>`;
+$('svg').innerHTML=`<defs>${COL.map((c,i)=>`<g id="b${i}"><circle r=".47" fill="${DK[i]}"/><circle r=".44" cy="-.03" fill="${c}"/><path d="${G[i]}" fill="#fff" opacity=".9"/></g>`).join('')}</defs>
+<g id="disc">${tray(14.26,30,'#c22a62',2,'transform="translate(0 .5)"')}${tray(14.26,30,'#ff7fa9',2)}${tray(12.99,30,'#fff3f7',1)}
+<polygon points="${hex(11.6,0)}" fill="none" stroke="#ff4f8b" stroke-width=".1" stroke-dasharray=".5 .4"/><g id="tray"></g>
+<g id="slots">${LANES.map(l=>`<circle cx="${l.x.toFixed(2)}" cy="${l.y.toFixed(2)}" r=".3" fill="#fff"/>`).join('')}</g><g id="stones"></g>
+<g id="core"><polygon points="${hex(1.5,0)}" fill="#fff" stroke="#ff4f8b" stroke-width=".14" stroke-linejoin="round"/><path d="M-.78.72C-1.05-.6-.7-1.02 0-1.02S1.05-.6.78.72Z" fill="#5b2a3d"/><ellipse cy=".08" rx=".58" ry=".6" fill="#ffe5d3"/><path d="M-.64 0C-.6-.75.6-.75.64 0C.35-.12.2-.3.1-.42C-.05-.2-.35-.08-.64 0Z" fill="#5b2a3d"/><circle cx="-.24" cy=".14" r=".085" fill="#2b1320"/><circle cx=".24" cy=".14" r=".085" fill="#2b1320"/><path id="mouth" d="M-.14.36Q0 .48.14.36" fill="none" stroke="#a02c4a" stroke-width=".07" stroke-linecap="round"/><circle cx="-.4" cy=".3" r=".09" fill="#ff8fab"/><circle cx=".4" cy=".3" r=".09" fill="#ff8fab"/></g>
+<g id="aim" pointer-events="none"></g><g id="fx" pointer-events="none"></g></g>`;
+const icon=i=>`<svg viewBox="-.5 -.5 1 1" role="img" aria-label="${NAME[i]}"><use href="#b${i}"/></svg>`;
+$('energy').innerHTML=[0,1,2,3].map(i=>`<div class="en">${icon(i)}<div class="bar"><i id="e${i}" style="--c:${COL[i]}"></i></div><span id="n${i}"></span></div>`).join('');
+const put=(s,x,y,k=1)=>s.el.setAttribute('transform',`translate(${x.toFixed(3)} ${y.toFixed(3)})scale(${k.toFixed(3)})`);
+function mkStone(c,x,y){const el=document.createElementNS(NS,'use');el.setAttribute('href','#b'+c);const s={c,el,k:null};put(s,x,y);$('stones').append(el);return s}
+
+let FAST=false;const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function anim(ms,f){if(FAST){f(1);return Promise.resolve()}return new Promise(ok=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);p<1?requestAnimationFrame(step):ok()};step()})}
+const wait=ms=>FAST?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+let AC=null,sound=true;
+function ping(f,v=.08,d=.18,at=0){if(!sound||FAST||!AC)return;const t=AC.currentTime+at,g=AC.createGain();g.connect(AC.destination);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);for(const m of [1,2.76]){const o=AC.createOscillator();o.type='sine';o.frequency.value=f*m;o.connect(g);o.start(t);o.stop(t+d)}}
+function wake(){if(!AC)try{AC=new AudioContext()}catch(e){}if(AC&&AC.state==='suspended')AC.resume()}
+function float(text,x,y){if(FAST)return;const t=document.createElementNS(NS,'text');t.setAttribute('class','fl');t.textContent=text;$('fx').append(t);x=Math.max(-9,Math.min(9,x));anim(1100,p=>{t.setAttribute('transform',`translate(${x} ${y-p*2})`);t.setAttribute('opacity',p<.6?1:(1-p)/.4)}).then(()=>t.remove())}
+
+/* ---------- 對戰流程 ---------- */
+let S=null,lane=0,hint=false;
+const rnd=n=>Math.floor(Math.random()*n);
+function start(){
+  $('stones').innerHTML='';$('fx').innerHTML='';$('log').innerHTML='';$('disc').removeAttribute('transform');$('tray').innerHTML=tray(CFG.side-.1,0,'#ffd3e0',1);
+  S={B:new Map(),cfg:{...CFG},p:CFG.hp,o:CFG.hp,en:[0,0,0,0],cur:rnd(CFG.colors),next:rnd(CFG.colors),turn:1,busy:false,over:null,stat:{shots:0,pops:0,chain:0,best:0,stones:0,dead:0}};
+  for(const c of CELL.values())if(c.d<CFG.side){const s=mkStone(rnd(CFG.colors),c.x,c.y);s.k=c.k;S.B.set(c.k,s)}
+  mood(0);say('→','小美','先說好，我只把你當朋友。');begin()}
+function begin(){S.busy=false;S.can=LANES.map(l=>{const t=trace(S.B,l);return t.core||!!t.at&&group(S.B,t.at,S.cur).size>=S.cfg.need});ui();aimDraw()}
+const mood=v=>$('mouth').setAttribute('d',v?'M-.14.45Q0 .32.14.45':'M-.14.36Q0 .48.14.36');
+function say(t,id,text){const d=document.createElement('div'),a=document.createElement('i'),b=document.createElement('u');a.className=t==='→'?'箭':t;a.textContent=t+' ';b.textContent=id;d.append(a,b,'：'+text);$('log').append(d);while($('log').children.length>12)$('log').firstChild.remove()}
+function ui(){const c=S.cfg;$('turn').textContent=`GoodGuy 板　第 ${S.turn} 回合`;
+  $('pBar').style.width=S.p/c.hp*100+'%';$('oBar').style.width=S.o/c.hp*100+'%';$('pNum').textContent=`${S.p} / ${c.hp}`;$('oNum').textContent=`${S.o} / ${c.hp}`;
+  S.en.forEach((v,i)=>{$('e'+i).style.width=v/c.cap*100+'%';$('n'+i).textContent=v});
+  $('next').innerHTML=icon(S.cur)+icon(S.next);
+  const ok=S.en[2]>=c.cost&&S.p<c.hp;$('skill').disabled=S.busy||!!S.over||!ok;$('skill').className=ok?'main':'';
+  $('skill').textContent=S.en[2]<c.cost?`補血（綠氣 ${c.cost}）`:S.p>=c.hp?'補血（血量已滿）':`補血 +${c.cure}`;$('fire').disabled=S.busy||!!S.over}
+function aimDraw(){const g=$('aim');
+  [...$('slots').children].forEach((e,i)=>{const on=hint&&!S.busy&&!S.over&&S.can[i];e.setAttribute('fill',on?'#1c1ca8':'#fff');e.setAttribute('r',on?.4:.3)});
+  if(S.busy||S.over){g.innerHTML='';return}
+  const l=LANES[lane],t=trace(S.B,l),gr=t.at?group(S.B,t.at,S.cur):null,n=gr?gr.size:0,end=t.at?CELL.get(t.at):t.core?{x:0,y:0}:{x:l.x+l.ux*SLOT*2,y:l.y+l.uy*SLOT*2};
+  let o='';if(gr)for(const k of gr.keys()){const c=CELL.get(k);o+=`<circle cx="${c.x}" cy="${c.y}" r=".5" fill="none" stroke="#1c1ca8" stroke-width=".15"/>`}
+  o+=`<path d="M${l.x} ${l.y}L${end.x} ${end.y}" stroke="#1c1ca8" stroke-width=".2" stroke-dasharray=".45 .35"/>`;
+  if(t.at)o+=`<use href="#b${S.cur}" opacity=".6" transform="translate(${end.x} ${end.y})"/>`;
+  g.innerHTML=o+`<circle cx="${l.x}" cy="${l.y}" r=".95" fill="#fff" stroke="#1c1ca8" stroke-width=".16"/><use href="#b${S.cur}" transform="translate(${l.x} ${l.y})scale(1.6)"/>`;
+  $('st').textContent=t.core?'可以直接打中小美！':t.miss?`這條線會射空，對手補血 ${S.cfg.heal}`:CELL.get(t.at).d>RIM?'停在警戒線外，會溢出落敗！':n>=S.cfg.need?`相連 ${n} 顆，可以引爆！`:`相連 ${n} 顆，還差 ${S.cfg.need-n} 顆`}
+async function fly(s,l,x,y){const d=Math.hypot(x-l.x,y-l.y);await anim(d*16,p=>put(s,l.x+(x-l.x)*p,l.y+(y-l.y)*p,1.6-.6*p))}
+const healFoe=()=>{const v=Math.min(S.cfg.heal,S.cfg.hp-S.o);S.o+=v;return v};
+
+async function resolve(g,trig){let level=0;
+  for(;;){const {kill,grey}=findKills(g.B,trig,g.cfg.need);if(!kill.size)return level;
+    let x=0,y=0;const all=[];
+    for(const m of [kill,grey])m.forEach((d,k)=>{const s=g.B.get(k),c=CELL.get(k);all.push([s,c,Math.min(d*35,350)]);g.B.delete(k);if(m===kill){x+=c.x;y+=c.y;if(s.c<4)g.en[s.c]=Math.min(g.cfg.cap,g.en[s.c]+1)}});
+    const n=kill.size,dmg=n*level*g.cfg.mult;g.stat.stones+=n;g.o=Math.max(0,g.o-dmg);
+    if(level){mood(1);say('推','你',`${level} 次連鎖，清 ${n} 顆，小美 -${dmg}`)}else say('推','你',`引爆 ${n} 顆！`);
+    $('st').textContent=level?`${level} 次連鎖！對手 -${dmg}`:`引爆 ${n} 顆！`;
+    float(level?`${level} 連鎖 -${dmg}`:`${n} 顆`,x/n,y/n);ui();
+    for(let i=0;i<Math.min(n,8);i++)ping(520*Math.pow(1.122,i+level*2),.06,.22,i*.04);
+    await anim(620,p=>{const T=p*620;for(const [s,c,d] of all){const q=Math.max(0,Math.min(1,(T-d)/260));put(s,c.x,c.y,1+q*.9);s.el.setAttribute('opacity',1-q)}
+      if(level&&!calm.matches){const a=(1-p)*.25*Math.min(level,3);$('disc').setAttribute('transform',`translate(${(Math.sin(p*50)*a).toFixed(3)} ${(Math.cos(p*43)*a).toFixed(3)})`)}});
+    for(const [s] of all)s.el.remove();$('disc').removeAttribute('transform');if(g!==S)return level;
+    const {ticks,trig:t}=settle(g.B);
+    for(const [i,tk] of ticks.entries()){await anim(Math.max(34,70-i*7),p=>{for(const [s,a,b] of tk)put(s,a.x+(b.x-a.x)*p,a.y+(b.y-a.y)*p)});ping(900+rnd(700),.03,.12);if(g!==S)return level}
+    trig=t;level++;await wait(120)}}
+
+function check(){if(S.o<=0)end(true,'對手沒血了','小美被你的連鎖打動，收回了好人卡。');else if(S.p<=0)end(false,'你沒血了','小美：「你真的是個好人。」');
+  else if([...S.B.keys()].some(k=>CELL.get(k).d>RIM))end(false,'能量石溢出','石盤滿出來，好人卡也收不完了。');return !!S.over}
+function end(win,why,text){S.over={win,why};const s=S.stat;ui();aimDraw();$('st').textContent=(win?'勝利：':'落敗：')+why;say(win?'推':'噓','小美',win?'……好啦，週末有空嗎？':'謝謝你，你會找到更好的。');
+  $('oT').textContent=(win?'你贏了！':'你輸了')+'　'+why;$('oP').textContent=text;$('oS').innerHTML='';
+  for(const [a,b] of [['回合數',S.turn],['引爆次數',`${s.pops} / ${s.shots} 次發射`],['最長連鎖',s.best+' 次'],['消除能量石',s.stones+' 顆'],['沒有位置可引爆的回合',s.dead+' 次']]){const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;$('oS').append(t,d)}
+  if(!FAST)setTimeout(()=>{if(S.over&&!$('over').open)$('over').showModal()},700)}
+
+async function fire(i){if(S.busy||S.over)return;const g=S,l=LANES[i],t=trace(g.B,l);g.busy=true;g.stat.shots++;if(!g.can.some(Boolean))g.stat.dead++;
+  const c=g.cur;g.cur=g.next;g.next=rnd(g.cfg.colors);ui();aimDraw();ping(330,.07,.12);const s=mkStone(c,l.x,l.y);
+  if(t.core){await fly(s,l,0,0);if(g!==S)return;s.el.remove();mood(1);ping(1046,.1,.6);return end(true,'打中小美','能量石直擊紅心，她終於正眼看你了。')}
+  if(t.miss){await fly(s,l,l.x+l.ux*SLOT*2,l.y+l.uy*SLOT*2);if(g!==S)return;s.el.remove();const v=healFoe();say('噓','小美',`射去哪啊？（補血 ${v}）`);$('st').textContent=`射空，對手 +${v}`}
+  else{const a=CELL.get(t.at);await fly(s,l,a.x,a.y);if(g!==S)return;s.k=t.at;g.B.set(t.at,s);ping(700,.07,.15);
+    const lv=await resolve(g,[t.at]);if(g!==S)return;
+    if(lv){g.stat.pops++;if(lv>1)g.stat.chain++;g.stat.best=Math.max(g.stat.best,lv-1)}else{const v=healFoe();say('噓','小美',`你是個好人。（補血 ${v}）`);$('st').textContent=`沒引爆，對手 +${v}`}}
+  ui();if(!check())await foe(g)}
+async function skill(){if(S.busy||S.over||S.en[2]<S.cfg.cost||S.p>=S.cfg.hp)return;const g=S;g.busy=true;g.en[2]-=g.cfg.cost;const v=Math.min(g.cfg.cure,g.cfg.hp-g.p);g.p+=v;say('推','你',`補血絕招，+${v}`);$('st').textContent=`補血 +${v}`;[523,659,784].forEach((f,i)=>ping(f,.08,.3,i*.09));ui();aimDraw();await foe(g)}
+async function foe(g){await wait(650);if(g!==S)return;mood(0);
+  const ok=LANES.filter(l=>trace(g.B,l).at);
+  if(ok.length){const l=ok[rnd(ok.length)],k=trace(g.B,l).at,a=CELL.get(k),s=mkStone(GREY,l.x,l.y);$('st').textContent='小美丟出一顆灰石';await fly(s,l,a.x,a.y);if(g!==S)return;s.k=k;g.B.set(k,s);g.p=Math.max(0,g.p-g.cfg.grey);ping(180,.12,.25);float('-'+g.cfg.grey,a.x,a.y);say('→','小美',`丟出灰石，你 -${g.cfg.grey}`);ui();await wait(350);if(g!==S)return}
+  if(!check()){g.turn++;begin()}}
+
+/* ---------- 操作 ---------- */
+const svg=$('svg');
+function pick(e){const m=svg.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);let b=0,bd=1e9;LANES.forEach((l,i)=>{const v=(l.x-p.x)**2+(l.y-p.y)**2;if(v<bd){bd=v;b=i}});if(b!==lane){lane=b;if(!S.busy)aimDraw()}}
+svg.addEventListener('pointermove',pick);svg.addEventListener('pointerdown',e=>{wake();pick(e)});
+svg.addEventListener('click',e=>{if(e.pointerType!=='touch')fire(lane)}); // 觸控：拖曳瞄準，按「發射」出手
+$('fire').onclick=()=>{wake();fire(lane)};$('skill').onclick=()=>{wake();skill()};
+addEventListener('keydown',e=>{if($('over').open||$('cfgD').open)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){lane=(lane+(e.key==='ArrowRight'?1:LANES.length-1))%LANES.length;if(!S.busy)aimDraw();e.preventDefault()}
+  else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat){wake();fire(lane)}}});
+$('hint').onclick=e=>{hint=!hint;e.target.textContent='提示：'+(hint?'開':'關');e.target.setAttribute('aria-pressed',hint);aimDraw()};
+$('snd').onclick=e=>{sound=!sound;e.target.textContent='音效：'+(sound?'開':'關');e.target.setAttribute('aria-pressed',sound)};
+$('new').onclick=start;$('again').onclick=()=>{$('over').close();start()};
+function form(v){$('cfgF').innerHTML=FIELDS.map(([k,n,a,b])=>`<div class="row"><label for="f-${k}">${n}</label><input id="f-${k}" type="number" min="${a}" max="${b}" step="1" required value="${v[k]}"></div>`).join('')+'<div class="btns"><button class="main">套用並重開</button><button type="button" id="cDef">還原預設</button><button type="button" id="cNo">取消</button></div>';$('cDef').onclick=()=>form(DEF);$('cNo').onclick=()=>$('cfgD').close()}
+$('set').onclick=()=>{form(CFG);$('cfgD').showModal()};
+$('cfgF').addEventListener('submit',e=>{e.preventDefault();for(const [k] of FIELDS)CFG[k]=+$('f-'+k).value;try{localStorage.setItem('goodle-cfg',JSON.stringify(CFG))}catch(x){}$('cfgD').close();start()});
+start();lane=Math.max(0,S.can.indexOf(true));aimDraw();
+</script>
+</body>
+</html>

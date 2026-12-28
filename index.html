@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>好人卡研究所</title>
-<meta name="claude:search" content="一個戲謔可愛的單頁網站，介紹 PTT 流行語「好人卡」的由來、演變與各種卡別，並收錄網友被發卡的經典故事，提供繁體中文、英文、日文三種語系，依瀏覽器語言自動切換。粉紅色系搭配 BBS 藍底黃字終端機風格，頁首有一張可以抽換台詞的好人卡插圖，下方的發卡機翻牌計數器會累計全站抽出的卡片數，故事區可依卡別篩選。A trilingual meme explainer about the Taiwanese PTT slang good guy card.">
+<meta name="claude:search" content="一個戲謔可愛的單頁網站，介紹 PTT 流行語「好人卡」的由來、演變與各種卡別，並收錄網友被發卡的經典故事，提供繁體中文、英文、日文三種語系，依瀏覽器語言自動切換。粉紅色系搭配 BBS 藍底黃字終端機風格，頁首有一張可以抽換台詞的好人卡插圖，下方的發卡機翻牌計數器會累計全站抽出的卡片數，故事區可依卡別篩選，導覽列另有能量石戰鬥小遊戲。A trilingual meme explainer about the Taiwanese PTT slang good guy card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Nunito:wght@400;700;800&family=Zen+Maru+Gothic:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -212,6 +212,8 @@ footer b{color:var(--yel)}
       <a href="#evolution" data-i18n="navEvo">演變</a>
       <a href="#dex" data-i18n="navDex">卡別圖鑑</a>
       <a href="#stories" data-i18n="navStories">網友故事</a>
+      <!-- 遊戲：good-guy-card/game/index.html，複製自 casual-game/index.html，原版更新後要再複製一次 -->
+      <a href="game/index.html" target="_blank" rel="noopener" data-i18n="navGame">遊戲</a>
     </div>
     <div id="langs" role="group" aria-label="Language">
       <button type="button" data-l="zh" lang="zh-Hant-TW">中文</button>
@@ -408,7 +410,7 @@ footer b{color:var(--yel)}
   /* ---------- 靜態文字翻譯（中文直接寫在 HTML 裡） ---------- */
   const EN = {
     brand: 'Good Guy Card Institute',
-    navOrigin: 'Origin', navEvo: 'Evolution', navDex: 'Card catalog', navStories: 'Stories',
+    navOrigin: 'Origin', navEvo: 'Evolution', navDex: 'Card catalog', navStories: 'Stories', navGame: 'Game',
     heroTag: '※ Posted from PTT, Taiwan’s biggest BBS',
     heroH1: 'You’re a nice guy,<br>but…',
     heroLead: 'An invisible card you can’t touch, yet it has broken countless hearts on Taiwan’s internet. Welcome to the dig site of the “good guy card” (好人卡): where it came from, how it grew up, and the classic stories of people who collected far too many.',
@@ -450,7 +452,7 @@ footer b{color:var(--yel)}
   };
   const JA = {
     brand: 'いい人カード研究所',
-    navOrigin: '由来', navEvo: '変遷', navDex: 'カード図鑑', navStories: '体験談',
+    navOrigin: '由来', navEvo: '変遷', navDex: 'カード図鑑', navStories: '体験談', navGame: 'ゲーム',
     heroTag: '※ 発信元：台湾最大の掲示板 PTT',
     heroH1: 'いい人だね。<br>でも……',
     heroLead: '見えないし、触れない。なのに台湾のネットユーザーの心を数えきれないほど砕いてきた一枚のカード。ここは「好人卡（いい人カード）」の発掘現場です。どこから来て、どう育ったのか。そしてカードを集めすぎた人たちの名作エピソードを紹介します。',
